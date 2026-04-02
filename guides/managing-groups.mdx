@@ -1,0 +1,75 @@
+---
+title: "Managing Groups"
+description: "Create WhatsApp groups and manage participants using the Evolution API node."
+---
+
+The Evolution API node exposes group management operations under the **Groups** resource. You need a connected instance and the relevant group JID for most operations.
+
+## groupJid format
+
+<Note>
+  Group JIDs follow the pattern `120363XXXXXXXXXX@g.us`. You can retrieve them by running the **Fetch Groups** operation, which returns all groups the instance belongs to along with their JIDs.
+</Note>
+
+## Creating a group
+
+<Steps>
+  <Step title="Select the Groups resource">
+    In the Evolution API node, set **Resource** to `Groups` and **Operation** to `Create Group`.
+  </Step>
+  <Step title="Set the group name">
+    Enter a value for `subject` — this is the group's display name.
+  </Step>
+  <Step title="Add participants">
+    Provide a comma-separated list of phone numbers (with country code, no symbols) in the `participants` field. The node splits this string automatically.
+
+    ```json
+    {
+      "subject": "Project Alpha",
+      "description": "Internal project coordination",
+      "participants": ["5511999990001", "5511999990002", "5511999990003"]
+    }
+    ```
+  </Step>
+  <Step title="Execute and capture the response">
+    The response includes the new `groupJid` (`id` field). Store it in a variable or pass it downstream for subsequent operations.
+  </Step>
+</Steps>
+
+## Managing participants
+
+<Steps>
+  <Step title="Select the Update Participants operation">
+    Set **Operation** to `Update Participants`.
+  </Step>
+  <Step title="Choose an action">
+    Set the `action` field to one of: `add`, `remove`, `promote`, or `demote`.
+  </Step>
+  <Step title="Provide the groupJid and participants">
+    Supply the `groupJid` obtained from a previous step and the comma-separated participant list.
+
+    ```json
+    {
+      "groupJid": "120363XXXXXXXXXX@g.us",
+      "action": "add",
+      "participants": ["5511999990004", "5511999990005"]
+    }
+    ```
+  </Step>
+</Steps>
+
+## Fetching groups
+
+<Tip>
+  Use the **Fetch Groups** operation first to discover existing group JIDs before running any update or participant management operation. Filter the returned array in an n8n **Set** or **Filter** node to find the group you need.
+</Tip>
+
+| Operation | What it does |
+|---|---|
+| Create Group | Creates a new group with a subject, description, and initial participants |
+| Fetch Groups | Returns all groups the instance is part of, including their JIDs |
+| Update Group Name | Renames an existing group |
+| Update Group Description | Changes the group description |
+| Update Participants | Add, remove, promote, or demote participants (use the `action` field) |
+| Toggle Ephemeral | Enable or disable disappearing messages for the group |
+| Leave Group | Remove the instance from a group |

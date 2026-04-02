@@ -1,0 +1,69 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "n8n-nodes-evolution-api",
+  "projectDescription": "A community n8n node package that integrates Evolution API v2 to enable full WhatsApp automation — messaging, groups, chats, events, and third-party integrations — with multilingual support.",
+  "theme": "luma",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/instance",
+              "resources/messages",
+              "resources/chat",
+              "resources/groups",
+              "resources/profile",
+              "resources/events",
+              "resources/integrations"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/sending-messages",
+              "guides/managing-groups",
+              "guides/webhooks-and-events",
+              "guides/ai-integrations",
+              "guides/error-handling"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "WhatsApp instance management (create, connect, restart, delete)",
+    "Rich message sending (text, image, video, audio, document, polls, buttons, lists, PIX, reactions, stories)",
+    "Full group management (create, update, participants, invite links, ephemeral messages)",
+    "Chat operations (read/delete/edit messages, find contacts, block/unblock, media base64)",
+    "Profile management (fetch, update name/status/picture, privacy settings)",
+    "Event integrations via Webhook and RabbitMQ",
+    "Third-party AI and chatbot integrations (Chatwoot, Typebot, Dify, Flowise, Evolution Bot)",
+    "Multilingual support (English, Spanish, Portuguese, and more)",
+    "Supports Evolution API v2.2.0+ and n8n v1.54.4+"
+  ],
+  "publicApiSurface": [
+    "Resource: instances-api — createInstanceBasic, instanceConnect, fetchInstances, instanceSettings, setPresence, setProxy, restartInstance, logoutInstance, deleteInstance",
+    "Resource: messages-api — sendText, sendImage, sendVideo, sendAudio, sendDocument, sendPoll, sendContact, sendList, sendButtons, sendStories, sendPix, sendReaction",
+    "Resource: chat-api — checkNumber, readMessages, manageArchive, markChatUnread, deleteMessage, fetchProfilePicture, getMediaBase64, updateMessage, sendPresence, blockContact, findContacts, findMessages, findStatusMessages, findChats",
+    "Resource: groups-api — createGroup, updateGroupPicture, updateGroupName, updateGroupDescription, updateSettings, updateParticipants, fetchInviteCode, revokeInviteCode, sendInviteLink, fetchGroups, findParticipants, toggleEphemeral, joinGroup, leaveGroup",
+    "Resource: profile-api — fetchProfile, fetchBusinessProfile, updateProfileName, updateProfileStatus, updateProfilePicture, removeProfilePicture, fetchPrivacySettings, updatePrivacySettings",
+    "Resource: events-api — setWebhook, setRabbitMQ",
+    "Resource: integrations-api — setChatwoot, setEvolutionBot, setTypebot, setDifyBot, setFlowiseBot",
+    "Credential: evolutionApi (server-url, apikey)"
+  ]
+}

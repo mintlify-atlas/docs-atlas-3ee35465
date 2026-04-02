@@ -1,0 +1,363 @@
+---
+title: "Groups"
+description: "Create and manage WhatsApp groups — members, settings, invite links, and ephemeral messages."
+---
+
+Create and manage WhatsApp groups through the Evolution API. Operations cover everything from creating a group and managing participants to controlling invite links and ephemeral message settings.
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Create Group | `create-group` | Create a new WhatsApp group |
+| Update Group Picture | `update-group-picture` | Update the group icon |
+| Update Group Name | `update-group-name` | Rename the group |
+| Update Group Description | `update-group-description` | Change the group description |
+| Update Settings | `update-settings` | Configure who can send messages or edit group info |
+| Update Participants | `update-participants` | Add, remove, promote, or demote participants |
+| Fetch Invite Code | `fetch-invite-code` | Get the current invite link code |
+| Revoke Invite Code | `revoke-invite-code` | Reset the invite link |
+| Send Invite Link | `send-invite-link` | Send the invite link as a message to contacts |
+| Fetch Groups | `fetch-groups` | List groups by invite code, group ID, or fetch all |
+| Find Participants | `find-participants` | Get the list of participants for a group |
+| Toggle Ephemeral | `toggle-ephemeral` | Enable or disable disappearing messages |
+| Join Group | `join-group` | Join a group using an invite code |
+| Leave Group | `leave-group` | Remove the instance from a group |
+
+---
+
+## Create Group
+
+Creates a new WhatsApp group with an initial set of participants.
+
+**Endpoint:** `POST /group/create/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will create the group.
+    </ParamField>
+    <ParamField path="subject" type="string" required>
+      Name of the group (the group subject/title).
+    </ParamField>
+    <ParamField path="description" type="string">
+      Optional description for the group.
+    </ParamField>
+    <ParamField path="participants" type="string" required>
+      Comma-separated list of phone numbers to add as initial participants (e.g., `5511999999999,5511888888888`).
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "subject": "Project Alpha",
+  "description": "Updates and coordination for Project Alpha.",
+  "participants": ["5511999999999", "5511888888888"]
+}
+```
+
+---
+
+## Update Group Picture
+
+Updates the profile image (icon) for a group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group to update (e.g., `123456789-123456789@g.us`).
+    </ParamField>
+    <ParamField path="image" type="string" required>
+      URL of the image to set as the group icon.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Group Name
+
+Renames an existing group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group to rename.
+    </ParamField>
+    <ParamField path="subject" type="string" required>
+      New name for the group.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Group Description
+
+Changes the description of a group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group to update.
+    </ParamField>
+    <ParamField path="description" type="string" required>
+      New description text for the group.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Settings
+
+Configures group-level permissions for sending messages and editing group info.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group to configure.
+    </ParamField>
+    <ParamField path="action" type="string" required default="not_announcement">
+      Setting to apply. Options:
+
+      | Value | Description |
+      |-------|-------------|
+      | `announcement` | Only admins can send messages |
+      | `not_announcement` | All participants can send messages |
+      | `locked` | Only admins can edit group info |
+      | `unlocked` | All participants can edit group info |
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Participants
+
+Adds, removes, promotes, or demotes participants in a group.
+
+**Endpoint:** `POST /group/updateParticipant/{instanceName}?groupJid={groupJid}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group.
+    </ParamField>
+    <ParamField path="action" type="string" required default="add">
+      Action to perform on the listed participants. Options:
+
+      | Value | Description |
+      |-------|-------------|
+      | `add` | Add participants to the group |
+      | `remove` | Remove participants from the group |
+      | `promote` | Promote participants to admin |
+      | `demote` | Demote admins to regular participants |
+    </ParamField>
+    <ParamField path="participants" type="string" required>
+      Comma-separated list of phone numbers to act on (e.g., `5511999999999,5511888888888`).
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "action": "promote",
+  "participants": ["5511999999999"]
+}
+```
+
+---
+
+## Fetch Invite Code
+
+Returns the current invite link code for a group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Revoke Invite Code
+
+Resets the group's invite link, invalidating the previous one.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group whose invite link will be revoked.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Revoking the invite code immediately invalidates all previously shared invite links for this group. Anyone who has the old link will no longer be able to join.
+</Warning>
+
+---
+
+## Send Invite Link
+
+Sends the group's invite link as a message to one or more contacts.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group whose invite link will be sent.
+    </ParamField>
+    <ParamField path="description" type="string" required default="Segue o link do grupo">
+      Message text to send along with the invite link.
+    </ParamField>
+    <ParamField path="numbers" type="string" required>
+      Comma-separated list of recipient phone numbers (e.g., `5511999999999,5511888888888`).
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Fetch Groups
+
+Fetches group information by invite code, group JID, or retrieves all groups the instance belongs to.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="searchMethod" type="string" required default="inviteCode">
+      Method to use for fetching groups. Options:
+
+      | Value | Description |
+      |-------|-------------|
+      | `inviteCode` | Find a group by its invite code |
+      | `groupJid` | Find a group by its JID |
+      | `fetchAll` | Return all groups the instance is part of |
+    </ParamField>
+    <ParamField path="inviteCode" type="string">
+      Invite code of the group (e.g., `JZNHJLvnNd04UvGefiEZAA`). Required when `searchMethod` is `inviteCode`.
+    </ParamField>
+    <ParamField path="groupJid" type="string">
+      JID of the group. Required when `searchMethod` is `groupJid`.
+    </ParamField>
+    <ParamField path="getParticipants" type="boolean" default="false">
+      Include participant lists in the response. Only applies when `searchMethod` is `fetchAll`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Find Participants
+
+Returns the list of participants for a specific group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Toggle Ephemeral
+
+Enables or disables disappearing messages for a group by setting an expiration duration.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group.
+    </ParamField>
+    <ParamField path="expiration" type="number" required default="0">
+      Expiration duration for messages. Options:
+
+      | Value | Description |
+      |-------|-------------|
+      | `0` | Disabled (messages do not disappear) |
+      | `86400` | 24 hours |
+      | `604800` | 7 days |
+      | `7776000` | 90 days |
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Join Group
+
+Joins a WhatsApp group using an invite code.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will join the group.
+    </ParamField>
+    <ParamField path="inviteCode" type="string" required>
+      Invite code for the group (e.g., `JZNHJLvnNd04UvGefiEZAA`). This is the code portion of the invite link, not the full URL.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Leave Group
+
+Removes the instance from a group.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="groupJid" type="string" required>
+      JID of the group to leave.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Once the instance leaves a group, it will no longer receive messages from that group. Rejoin using an invite code if needed.
+</Warning>

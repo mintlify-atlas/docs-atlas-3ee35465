@@ -1,0 +1,64 @@
+---
+title: "AI and Chatbot Integrations"
+description: "Connect Evolution API to Typebot, Dify, Flowise, Evolution Bot, and Chatwoot for automated WhatsApp conversations."
+---
+
+The Evolution API node includes first-class support for connecting your WhatsApp instance to external chatbot and AI platforms. Each integration is configured per-instance and intercepts incoming messages to handle them automatically.
+
+## Available integrations
+
+<CardGroup cols={2}>
+  <Card title="Typebot" icon="robot" href="/resources/integrations">
+    No-code visual conversation builder. Map WhatsApp messages to Typebot flows with trigger-based routing.
+  </Card>
+  <Card title="Dify" icon="sparkles" href="/resources/integrations">
+    LLM-powered assistant platform. Route conversations to an AI agent backed by your own data.
+  </Card>
+  <Card title="Flowise" icon="diagram-project" href="/resources/integrations">
+    Open-source LangChain UI. Build and deploy custom AI chains that respond to WhatsApp messages.
+  </Card>
+  <Card title="Evolution Bot" icon="bolt" href="/resources/integrations">
+    Native Evolution API bot engine. Define simple keyword-based or AI-backed response logic directly.
+  </Card>
+  <Card title="Chatwoot" icon="headset" href="/resources/integrations">
+    Customer support inbox. Escalate conversations from a bot to a live human agent seamlessly.
+  </Card>
+</CardGroup>
+
+## Connecting Typebot
+
+<Steps>
+  <Step title="Select the Typebot resource">
+    In the Evolution API node, set **Resource** to `Integrations` and **Operation** to `Create Typebot`.
+  </Step>
+  <Step title="Configure the Typebot connection">
+    | Parameter | Description |
+    |---|---|
+    | `url` | Base URL of your Typebot instance (e.g., `https://typebot.io`) |
+    | `typebot` | The public ID or slug of the Typebot flow to start |
+    | `triggerType` | How to activate the bot: `all`, `keyword`, or `none` |
+    | `triggerOperator` | Comparison for keyword matching: `contains`, `equals`, `startsWith`, etc. |
+    | `triggerValue` | The keyword to match when `triggerType` is `keyword` |
+    | `expire` | Session timeout in minutes (0 = never expires) |
+    | `keywordFinish` | Keyword the user sends to end the bot session |
+    | `delayMessage` | Delay in ms before each bot response (simulates typing) |
+    | `unknownMessage` | Reply sent when the bot cannot handle the input |
+    | `listeningFromMe` | If `true`, bot also processes messages sent by the instance itself |
+    | `stopBotFromMe` | If `true`, a message sent by the instance owner pauses the bot |
+    | `keepOpen` | Keep the session alive after `keywordFinish` is received |
+    | `debounceTime` | Milliseconds to wait before processing a burst of rapid messages |
+  </Step>
+  <Step title="Start or manage sessions">
+    Use **Start Typebot** to programmatically initiate a session for a specific `remoteJid`, optionally passing `variables` to pre-fill flow inputs. Use **Change Status** to pause or resume an active session.
+  </Step>
+</Steps>
+
+## Session management
+
+<Note>
+  Each active bot conversation is tracked as a session tied to a `remoteJid`. Use **Fetch Sessions** to list open sessions and **Change Status** to set a session to `opened`, `paused`, or `closed`. This is important when handing off from bot to human agent (e.g., in Chatwoot).
+</Note>
+
+<Tip>
+  Typebot is ideal for no-code conversation design. Use its visual editor to build branching flows, collect user inputs, and call external APIs — then connect the finished flow to Evolution API with a single node operation.
+</Tip>

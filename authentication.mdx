@@ -1,0 +1,101 @@
+---
+title: "Authentication"
+description: "Configure your Evolution API server URL and API key to authenticate every request made by the n8n-nodes-evolution-api node."
+---
+
+The **Evolution API** credential stores two values: the base URL of your Evolution API server and an API key. Every request the node makes includes the API key as an `apikey` header.
+
+## Credential fields
+
+| Field | Required | Description |
+|---|---|---|
+| **Server URL** | Yes | The base URL of your Evolution API instance, e.g. `https://api.example.com`. Do not include a trailing slash. |
+| **API Key** | Yes | Either the global API key or an instance-specific API key. Sent as the `apikey` header on every request. |
+
+<Warning>
+  Do not include a trailing slash in the **Server URL** field. The credential test will fail if the URL ends with `/`.
+</Warning>
+
+### Global API key vs. instance API key
+
+Evolution API supports two scopes of API key:
+
+- **Global API key** — defined in your Evolution API server configuration. It has access to all instances and all administrative operations, including creating and listing instances.
+- **Instance API key** — scoped to a single WhatsApp instance. It can only interact with that instance and cannot perform administrative operations.
+
+<Tip>
+  Use the global API key during initial setup and instance creation. Once instances are provisioned, you can create separate credentials with instance-specific keys to limit access in production workflows.
+</Tip>
+
+## How requests are authenticated
+
+The `evolutionRequest` function in the node reads both credential fields and attaches the API key to every outgoing HTTP request:
+
+```typescript
+headers: {
+  apikey: apiKey,
+}
+```
+
+The full request URL is constructed as:
+
+```text
+{Server URL}{endpoint path}
+```
+
+For example, fetching instances sends a `GET` request to:
+
+```text
+https://api.example.com/instance/fetchInstances
+```
+
+## Add credentials in n8n
+
+<Steps>
+  <Step title="Open the credential dialog">
+    In any workflow that contains an **Evolution API** node, click the **Credential for Evolution API** dropdown in the node panel and select **Create new credential**.
+
+    Alternatively, go to **Settings → Credentials → New credential** and search for **Evolution API**.
+  </Step>
+
+  <Step title="Enter your server URL">
+    In the **Server URL** field, enter the full base URL of your Evolution API instance:
+
+    ```text
+    https://api.example.com
+    ```
+
+    <Warning>
+      Do not add a trailing slash. The URL `https://api.example.com/` will cause the credential test to fail.
+    </Warning>
+  </Step>
+
+  <Step title="Enter your API key">
+    In the **ApiKey** field, enter your global or instance-level API key. The field is treated as a password and masked after saving.
+  </Step>
+
+  <Step title="Save and test the credential">
+    Click **Save**. n8n automatically tests the credential by sending:
+
+    ```http
+    GET /instance/fetchInstances
+    apikey: <your-api-key>
+    ```
+
+    A successful test returns a list of instances (or an empty array if none exist yet). If the test fails, verify that your server URL is reachable and the API key is correct.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Credential test fails with a connection error">
+    Check that your Evolution API server is running and accessible from the machine running n8n. Make sure no firewall or network policy is blocking outbound requests to your server URL.
+  </Accordion>
+  <Accordion title="Credential test fails with 401 Unauthorized">
+    The API key is incorrect or does not have permission to call `GET /instance/fetchInstances`. Verify the key in your Evolution API server configuration.
+  </Accordion>
+  <Accordion title="Credential test fails immediately">
+    The Server URL likely contains a trailing slash. Remove the slash and save again. The credential validation logic explicitly rejects URLs ending with `/`.
+  </Accordion>
+</AccordionGroup>

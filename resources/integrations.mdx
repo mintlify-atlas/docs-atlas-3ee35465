@@ -1,0 +1,550 @@
+---
+title: "Integrations"
+description: "Connect WhatsApp instances to chatbot and customer support platforms"
+---
+
+The Integrations resource connects your Evolution API instances to third-party chatbot and customer support platforms. Configure each integration directly from n8n to automate conversation routing, bot sessions, and support workflows.
+
+## Platforms
+
+<CardGroup cols={3}>
+  <Card title="Chatwoot" icon="headset">
+    Open-source customer support platform. Route WhatsApp conversations to human agents with full inbox, contact, and conversation management.
+  </Card>
+  <Card title="Evolution Bot" icon="robot">
+    Native Evolution API bot engine. Connect to any HTTP-based chatbot using keyword or all-message triggers.
+  </Card>
+  <Card title="Typebot" icon="sitemap">
+    Visual flow builder for conversational bots. Trigger flows by keyword, manage sessions, and inject variables at runtime.
+  </Card>
+  <Card title="Dify" icon="sparkles">
+    AI application platform. Connect chat bots, text generators, agents, or workflow apps to your WhatsApp instance.
+  </Card>
+  <Card title="Flowise" icon="diagram-project">
+    Low-code LLM orchestration platform. Connect Flowise chatflows to a WhatsApp instance using keyword or all-message triggers.
+  </Card>
+</CardGroup>
+
+---
+
+## Chatwoot
+
+Links a WhatsApp instance to a Chatwoot inbox so incoming messages are routed to support agents. The `resourceForChatwoot` field selects the sub-operation.
+
+| Sub-operation | Value | Endpoint |
+|---|---|---|
+| Set Chatwoot | `setChatwoot` | `POST /chatwoot/set/{instanceName}` |
+| Find Chatwoot | `findChatwoot` | `GET /chatwoot/find/{instanceName}` |
+
+### Parameters
+
+<AccordionGroup>
+  <Accordion title="Set Chatwoot" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to link.
+    </ParamField>
+
+    <ParamField path="enabled" type="boolean" default="true">
+      Enable or disable the Chatwoot integration.
+    </ParamField>
+
+    <ParamField path="chatwootUrl" type="string" required>
+      Base URL of your Chatwoot installation (e.g., `https://app.chatwoot.com`).
+    </ParamField>
+
+    <ParamField path="chatwootAccountId" type="string" required>
+      The numeric account ID from your Chatwoot workspace settings.
+    </ParamField>
+
+    <ParamField path="chatwootToken" type="string" required>
+      Admin user access token for the Chatwoot account. This value is stored as a password field.
+    </ParamField>
+
+    <ParamField path="chatwootSignMsg" type="boolean" default="false">
+      When `true`, agent replies are signed with the agent's name before delivery.
+    </ParamField>
+
+    <ParamField path="chatwootReopenConversation" type="boolean" default="false">
+      When `true`, a new message on a resolved conversation reopens it instead of creating a new one.
+    </ParamField>
+
+    <ParamField path="chatwootConversationPending" type="boolean" default="false">
+      When `true`, new conversations start in **Pending** status and must be manually assigned to an agent.
+    </ParamField>
+
+    <ParamField path="chatwootImportContacts" type="boolean" default="false">
+      Import existing WhatsApp contacts into Chatwoot on connect.
+    </ParamField>
+
+    <ParamField path="chatwootNameInbox" type="string">
+      Optional custom name for the Chatwoot inbox created by this integration.
+    </ParamField>
+
+    <ParamField path="chatwootMergeBrazilContacts" type="boolean" default="false">
+      Merge duplicate contacts that have Brazilian phone numbers with and without the 9-digit format.
+    </ParamField>
+
+    <ParamField path="chatwootImportMessages" type="boolean" default="false">
+      Import recent WhatsApp message history into Chatwoot on connect.
+    </ParamField>
+
+    <ParamField path="chatwootDaysLimitImportMessages" type="number" default="0">
+      Number of past days of messages to import. Only used when `chatwootImportMessages` is `true`. Set to `0` to import all available history.
+    </ParamField>
+
+    <ParamField path="chatwootAutoCreate" type="boolean" default="true">
+      Automatically create the Chatwoot inbox if one does not already exist.
+    </ParamField>
+
+    <ParamField path="chatwootOrganization" type="string">
+      Optional display name for the QR code contact created in Chatwoot.
+    </ParamField>
+
+    <ParamField path="chatwootLogo" type="string">
+      Optional URL of a logo image to use for the QR code contact in Chatwoot.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find Chatwoot">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to query.
+    </ParamField>
+
+    Returns the current Chatwoot configuration for the instance. No additional parameters are required.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Evolution Bot
+
+Connects a WhatsApp instance to an HTTP-based chatbot. The `resourceForEvolutionBot` field selects the sub-operation.
+
+| Sub-operation | Value | Description |
+|---|---|---|
+| `createEvolutionBot` | Create | Register a new bot on the instance |
+| `findEvolutionBot` | Find | Retrieve one or all registered bots |
+| `updateEvolutionBot` | Update | Update an existing bot configuration |
+| `deleteEvolutionBot` | Delete | Remove a bot from the instance |
+| `fetchSessionsEvolutionBot` | Fetch sessions | List active sessions for a bot |
+| `changeStatusEvolutionBot` | Change session status | Open, pause, or close a session |
+
+### Create / Update parameters
+
+<AccordionGroup>
+  <Accordion title="Create or update a bot" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="apiUrl" type="string" required>
+      URL of the Evolution Bot HTTP endpoint that receives incoming messages.
+    </ParamField>
+
+    <ParamField path="apiKeyBot" type="string">
+      API key used to authenticate requests to the bot endpoint. Stored as a password field.
+    </ParamField>
+
+    <ParamField path="triggerType" type="string" default="keyword">
+      When to activate the bot. `keyword` activates on a specific word or phrase. `all` activates on every incoming message.
+    </ParamField>
+
+    <ParamField path="triggerOperator" type="string" default="equals">
+      Matching rule for keyword triggers. Options: `contains`, `equals`, `startsWith`, `endsWith`, `regex`, `none`.
+    </ParamField>
+
+    <ParamField path="triggerValue" type="string" required>
+      The keyword, phrase, or regex pattern that activates the bot. Required when `triggerType` is `keyword`.
+    </ParamField>
+
+    <ParamField path="expire" type="number" default="0" required>
+      Minutes of inactivity before the bot session is automatically closed. Set to `0` to never expire.
+    </ParamField>
+
+    <ParamField path="keywordFinish" type="string" default="#sair" required>
+      Word or phrase a user can send to end the bot session.
+    </ParamField>
+
+    <ParamField path="delayMessage" type="number" default="1000" required>
+      Milliseconds of simulated typing delay before the bot sends each message.
+    </ParamField>
+
+    <ParamField path="unknownMessage" type="string" default="Mensagem não reconhecida" required>
+      Reply sent to the user when the bot receives a message it cannot handle.
+    </ParamField>
+
+    <ParamField path="listeningFromMe" type="boolean" default="false">
+      When `true`, the bot also processes messages sent from the connected device.
+    </ParamField>
+
+    <ParamField path="stopBotFromMe" type="boolean" default="false">
+      When `true`, any message sent from the connected device pauses the active bot session.
+    </ParamField>
+
+    <ParamField path="keepOpen" type="boolean" default="false">
+      When `true`, the bot session remains open after the conversation ends instead of being closed.
+    </ParamField>
+
+    <ParamField path="debounceTime" type="number" default="0" required>
+      Seconds the bot waits after receiving a message before processing, collecting any follow-up messages into a single request.
+    </ParamField>
+
+    <ParamField path="ignoreJids" type="string[]">
+      List of WhatsApp JIDs that the bot will not respond to.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find, delete, or fetch sessions">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="evolutionBotId" type="string">
+      ID of a specific bot. Leave empty to return all bots on the instance.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Change session status">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="remoteJid" type="string" required>
+      WhatsApp JID of the conversation whose session status you want to change.
+    </ParamField>
+
+    <ParamField path="status" type="string" default="opened">
+      Target session status. Options: `opened`, `paused`, `closed`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Typebot
+
+Connects a WhatsApp instance to a [Typebot](https://typebot.io) flow. The `resourceForTypebot` field selects the sub-operation.
+
+| Sub-operation | Value | Description |
+|---|---|---|
+| `createTypebot` | Create | Register a new Typebot flow on the instance |
+| `findTypebot` | Find | Retrieve one or all registered flows |
+| `updateTypebot` | Update | Update an existing flow configuration |
+| `deleteTypebot` | Delete | Remove a flow from the instance |
+| `startTypebot` | Start | Manually start a Typebot session for a contact |
+| `fetchSessionsTypebot` | Fetch sessions | List active sessions for a flow |
+| `changeStatusTypebot` | Change session status | Open, pause, or close a session |
+
+### Create / Update parameters
+
+<AccordionGroup>
+  <Accordion title="Create or update a flow" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="url" type="string" required>
+      Base URL of your Typebot installation (e.g., `https://typebot.io`).
+    </ParamField>
+
+    <ParamField path="typebot" type="string" required>
+      Public ID or name of the Typebot flow to use.
+    </ParamField>
+
+    <ParamField path="triggerType" type="string" default="keyword">
+      When to start the flow. `keyword` starts on a specific word or phrase. `all` starts on every incoming message.
+    </ParamField>
+
+    <ParamField path="triggerOperator" type="string" default="contains">
+      Matching rule for keyword triggers. Options: `contains`, `equals`, `startsWith`, `endsWith`, `regex`.
+    </ParamField>
+
+    <ParamField path="triggerValue" type="string" required>
+      The keyword, phrase, or regex pattern that starts the flow. Required when `triggerType` is `keyword`.
+    </ParamField>
+
+    <ParamField path="expire" type="number" default="0" required>
+      Minutes of inactivity before the Typebot session is automatically closed.
+    </ParamField>
+
+    <ParamField path="keywordFinish" type="string" default="#sair" required>
+      Word or phrase a user can send to end the session.
+    </ParamField>
+
+    <ParamField path="delayMessage" type="number" default="1000" required>
+      Milliseconds of simulated typing delay before each bot message.
+    </ParamField>
+
+    <ParamField path="unknownMessage" type="string" default="Mensagem não reconhecida" required>
+      Reply sent when Typebot receives an unrecognized message.
+    </ParamField>
+
+    <ParamField path="listeningFromMe" type="boolean" default="false">
+      When `true`, the bot also processes messages sent from the connected device.
+    </ParamField>
+
+    <ParamField path="stopBotFromMe" type="boolean" default="false">
+      When `true`, any message sent from the connected device pauses the active session.
+    </ParamField>
+
+    <ParamField path="keepOpen" type="boolean" default="false">
+      When `true`, the session stays open after the flow ends.
+    </ParamField>
+
+    <ParamField path="debounceTime" type="number" default="0" required>
+      Seconds to wait after a message before processing, merging rapid follow-up messages into one.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Start a session manually">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="url" type="string" required>
+      Base URL of your Typebot installation.
+    </ParamField>
+
+    <ParamField path="typebot" type="string" required>
+      Public ID or name of the Typebot flow to start.
+    </ParamField>
+
+    <ParamField path="remoteJid" type="string" required>
+      WhatsApp JID of the contact to start the session for.
+    </ParamField>
+
+    <ParamField path="startSession" type="boolean" default="false">
+      When `true`, starts a new session. When `false`, resumes an existing session if one is open.
+    </ParamField>
+
+    <ParamField path="variables" type="object[]">
+      Optional list of variables to inject into the Typebot flow at session start. Each item requires a `name` and a `value`.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find, delete, or fetch sessions">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="typebotId" type="string">
+      ID of a specific Typebot flow. Leave empty to return all flows on the instance.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Change session status">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="remoteJid" type="string" required>
+      WhatsApp JID of the conversation whose session status you want to change.
+    </ParamField>
+
+    <ParamField path="status" type="string" default="opened">
+      Target session status. Options: `opened`, `paused`, `closed`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Dify
+
+Connects a WhatsApp instance to a [Dify](https://dify.ai) AI application. The `resourceForDifyBot` field selects the sub-operation.
+
+| Sub-operation | Value | Description |
+|---|---|---|
+| `createDify` | Create | Register a new Dify app on the instance |
+| `findDify` | Find | Retrieve one or all registered apps |
+| `updateDify` | Update | Update an existing app configuration |
+| `deleteDify` | Delete | Remove an app from the instance |
+| `fetchSessionsDify` | Fetch sessions | List active sessions for an app |
+| `changeStatusDify` | Change session status | Open, pause, or close a session |
+
+### Create / Update parameters
+
+<AccordionGroup>
+  <Accordion title="Create or update an app" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="apiUrl" type="string" required>
+      Base URL of your Dify installation or the Dify cloud endpoint.
+    </ParamField>
+
+    <ParamField path="apiKeyBot" type="string" required>
+      API key for the Dify application. Stored as a password field.
+    </ParamField>
+
+    <ParamField path="triggerType" type="string" default="keyword">
+      When to activate the bot. `keyword` activates on a specific word or phrase. `all` activates on every incoming message.
+    </ParamField>
+
+    <ParamField path="triggerOperator" type="string" default="contains">
+      Matching rule for keyword triggers. Options: `contains`, `equals`, `startsWith`, `endsWith`, `regex`.
+    </ParamField>
+
+    <ParamField path="triggerValue" type="string" required>
+      The keyword, phrase, or regex pattern that activates the bot. Required when `triggerType` is `keyword`.
+    </ParamField>
+
+    <ParamField path="expire" type="number" default="0" required>
+      Minutes of inactivity before the session is automatically closed.
+    </ParamField>
+
+    <ParamField path="keywordFinish" type="string" default="#sair" required>
+      Word or phrase a user can send to end the session.
+    </ParamField>
+
+    <ParamField path="delayMessage" type="number" default="1000" required>
+      Milliseconds of simulated typing delay before each bot message.
+    </ParamField>
+
+    <ParamField path="unknownMessage" type="string" default="Mensagem não reconhecida" required>
+      Reply sent when the bot receives an unrecognized message.
+    </ParamField>
+
+    <ParamField path="listeningFromMe" type="boolean" default="false">
+      When `true`, the bot also processes messages sent from the connected device.
+    </ParamField>
+
+    <ParamField path="stopBotFromMe" type="boolean" default="false">
+      When `true`, any message sent from the connected device pauses the active session.
+    </ParamField>
+
+    <ParamField path="keepOpen" type="boolean" default="false">
+      When `true`, the session stays open after the conversation ends.
+    </ParamField>
+
+    <ParamField path="debounceTime" type="number" default="0" required>
+      Seconds to wait after a message before processing, merging rapid follow-up messages into one.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find, delete, or fetch sessions">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="difyBotId" type="string">
+      ID of a specific Dify app. Leave empty to return all apps on the instance.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Change session status">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="remoteJid" type="string" required>
+      WhatsApp JID of the conversation whose session status you want to change.
+    </ParamField>
+
+    <ParamField path="status" type="string" default="opened">
+      Target session status. Options: `opened`, `paused`, `closed`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Flowise
+
+Connects a WhatsApp instance to a [Flowise](https://flowiseai.com) chatflow. The `resourceForFlowiseBot` field selects the sub-operation.
+
+| Sub-operation | Value | Description |
+|---|---|---|
+| `createFlowise` | Create | Register a new Flowise chatflow on the instance |
+| `findFlowise` | Find | Retrieve one or all registered chatflows |
+| `updateFlowise` | Update | Update an existing chatflow configuration |
+| `deleteFlowise` | Delete | Remove a chatflow from the instance |
+| `fetchSessionsFlowise` | Fetch sessions | List active sessions for a chatflow |
+| `changeStatusFlowise` | Change session status | Open, pause, or close a session |
+
+### Create / Update parameters
+
+<AccordionGroup>
+  <Accordion title="Create or update a chatflow" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="apiUrl" type="string" required>
+      Base URL of your Flowise installation (e.g., `https://your-flowise.com`).
+    </ParamField>
+
+    <ParamField path="apiKeyBot" type="string">
+      Optional API key for the Flowise endpoint. Stored as a password field.
+    </ParamField>
+
+    <ParamField path="triggerType" type="string" default="keyword">
+      When to activate the chatflow. `keyword` activates on a specific word or phrase. `all` activates on every incoming message.
+    </ParamField>
+
+    <ParamField path="triggerOperator" type="string" default="contains">
+      Matching rule for keyword triggers. Options: `contains`, `equals`, `startsWith`, `endsWith`, `regex`.
+    </ParamField>
+
+    <ParamField path="triggerValue" type="string" required>
+      The keyword, phrase, or regex pattern that activates the chatflow. Required when `triggerType` is `keyword`.
+    </ParamField>
+
+    <ParamField path="expire" type="number" default="0" required>
+      Minutes of inactivity before the session is automatically closed.
+    </ParamField>
+
+    <ParamField path="keywordFinish" type="string" default="#sair" required>
+      Word or phrase a user can send to end the session.
+    </ParamField>
+
+    <ParamField path="delayMessage" type="number" default="1000" required>
+      Milliseconds of simulated typing delay before each bot message.
+    </ParamField>
+
+    <ParamField path="unknownMessage" type="string" default="Mensagem não reconhecida" required>
+      Reply sent when the chatflow receives an unrecognized message.
+    </ParamField>
+
+    <ParamField path="listeningFromMe" type="boolean" default="false">
+      When `true`, the bot also processes messages sent from the connected device.
+    </ParamField>
+
+    <ParamField path="stopBotFromMe" type="boolean" default="false">
+      When `true`, any message sent from the connected device pauses the active session.
+    </ParamField>
+
+    <ParamField path="keepOpen" type="boolean" default="false">
+      When `true`, the session stays open after the conversation ends.
+    </ParamField>
+
+    <ParamField path="debounceTime" type="number" default="0" required>
+      Seconds to wait after a message before processing, merging rapid follow-up messages into one.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find, delete, or fetch sessions">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="flowiseBotId" type="string">
+      ID of a specific chatflow. Leave empty to return all chatflows on the instance.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Change session status">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance.
+    </ParamField>
+
+    <ParamField path="remoteJid" type="string" required>
+      WhatsApp JID of the conversation whose session status you want to change.
+    </ParamField>
+
+    <ParamField path="status" type="string" default="opened">
+      Target session status. Options: `opened`, `paused`, `closed`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>

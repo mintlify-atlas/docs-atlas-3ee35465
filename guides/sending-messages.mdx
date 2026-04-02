@@ -1,0 +1,101 @@
+---
+title: "Sending Messages"
+description: "Send text, image, button, and list messages via WhatsApp using the Evolution API node."
+---
+
+The Evolution API n8n node supports several message types. All message operations require a connected WhatsApp instance and a valid `remoteJid` to identify the recipient.
+
+## remoteJid format
+
+<Note>
+  For individual contacts, use the phone number with country code and no symbols — e.g., `5511999999999`. Do **not** append `@s.whatsapp.net`; the node handles that internally. For groups, use the full group JID: `120363XXXXXXXXXX@g.us`.
+</Note>
+
+## Sending a text message
+
+<Steps>
+  <Step title="Add the Evolution API node">
+    Drag the **Evolution API** node into your workflow and open its settings.
+  </Step>
+  <Step title="Select the resource and operation">
+    Set **Resource** to `Messages` and **Operation** to `Send Text`.
+  </Step>
+  <Step title="Fill in the required parameters">
+    | Parameter | Description |
+    |---|---|
+    | `instanceName` | The name of your connected WhatsApp instance |
+    | `remoteJid` | Recipient phone number or group JID |
+    | `messageText` | The text content to send |
+  </Step>
+  <Step title="Configure optional settings">
+    Expand **Options** to set `delay`, enable `linkPreview`, quote a previous message, or mention specific participants.
+  </Step>
+</Steps>
+
+## Message type examples
+
+<Tabs>
+  <Tab title="Text">
+    ```json
+    {
+      "number": "5511999999999",
+      "text": "Hello from n8n!",
+      "delay": 1200,
+      "linkPreview": true
+    }
+    ```
+  </Tab>
+  <Tab title="Image">
+    ```json
+    {
+      "number": "5511999999999",
+      "mediatype": "image",
+      "mimetype": "image/jpeg",
+      "caption": "Check this out!",
+      "media": "https://example.com/photo.jpg",
+      "delay": 1000
+    }
+    ```
+  </Tab>
+  <Tab title="Buttons">
+    ```json
+    {
+      "number": "5511999999999",
+      "title": "Choose an option",
+      "description": "Pick one of the buttons below.",
+      "footer": "Powered by Evolution API",
+      "buttons": [
+        { "type": "reply", "displayText": "Yes", "id": "btn_yes" },
+        { "type": "reply", "displayText": "No", "id": "btn_no" },
+        { "type": "url", "displayText": "Learn more", "url": "https://example.com" }
+      ],
+      "delay": 1000
+    }
+    ```
+    The `sendButtons` operation accepts between 1 and 3 buttons. Supported types are `reply`, `copy`, `url`, and `call`.
+  </Tab>
+  <Tab title="List">
+    ```json
+    {
+      "number": "5511999999999",
+      "title": "Our Menu",
+      "description": "Select a category",
+      "buttonText": "View options",
+      "footerText": "Reply with a selection",
+      "sections": [
+        {
+          "title": "Support",
+          "rows": [
+            { "title": "Technical", "description": "Hardware & software", "rowId": "support_tech" },
+            { "title": "Billing", "description": "Invoices & payments", "rowId": "support_billing" }
+          ]
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  Set the `delay` option (in milliseconds) between messages when sending to multiple recipients. A value of `1000`–`1500` ms mimics human typing speed and reduces the risk of spam detection by WhatsApp.
+</Tip>

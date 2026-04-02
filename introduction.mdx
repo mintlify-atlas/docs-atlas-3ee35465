@@ -1,0 +1,57 @@
+---
+title: "Introduction"
+description: "n8n-nodes-evolution-api is a community n8n node for full WhatsApp automation via Evolution API v2, with multilingual support in English, Spanish, Portuguese, and more."
+---
+
+`n8n-nodes-evolution-api` is a community node package that connects your n8n workflows to [Evolution API v2](https://doc.evolution-api.com). It lets you send messages, manage WhatsApp instances, handle group operations, listen to events, and integrate with AI platforms — all without writing a line of HTTP boilerplate.
+
+This fork by [HectrAlvz](https://github.com/HectrAlvz/n8n-nodes-evolution-api-global) extends the original [OrionDesign](https://github.com/oriondesign2015/n8n-nodes-evolution-api) package with multilingual support, making the node UI available in English, Spanish, Portuguese, and more languages.
+
+## Requirements
+
+<Note>
+  This node requires **n8n v1.54.4 or later** and **Evolution API v2.2.0 or later**.
+</Note>
+
+## Key capabilities
+
+<Columns cols={3}>
+  <Card title="Instance management" icon="server" href="/resources/instance">
+    Create, connect, configure, restart, and delete WhatsApp instances. Generate QR codes and manage proxy settings.
+  </Card>
+  <Card title="Messaging" icon="message" href="/resources/messages">
+    Send text, images, video, audio, documents, polls, contacts, lists, buttons, PIX payments, status updates, and reactions.
+  </Card>
+  <Card title="Chat operations" icon="comments" href="/resources/chat">
+    Read, delete, and edit messages; fetch contacts and profile pictures; retrieve media as Base64; manage presence.
+  </Card>
+  <Card title="Group management" icon="users" href="/resources/groups">
+    Create groups, update name, description, and picture; manage members and invite links; control ephemeral messages.
+  </Card>
+  <Card title="Profile control" icon="user" href="/resources/profile">
+    Fetch and update your WhatsApp profile name, status, picture, and privacy settings.
+  </Card>
+  <Card title="Events" icon="bolt" href="/resources/events">
+    Configure Webhook and RabbitMQ event listeners to react to incoming messages, status changes, and group updates in real time.
+  </Card>
+  <Card title="Integrations" icon="plug" href="/resources/integrations">
+    Connect to Chatwoot, Evolution Bot, Typebot, Dify, and Flowise directly from your n8n workflow.
+  </Card>
+</Columns>
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Install the node, connect credentials, and send your first WhatsApp message in minutes.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Configure your Evolution API server URL and API key to authenticate your requests.
+  </Card>
+  <Card title="Resources" icon="cubes" href="/resources/instance">
+    Browse the full reference for every resource and operation available in the node.
+  </Card>
+  <Card title="Guides" icon="book-open" href="/guides/sending-messages">
+    Step-by-step guides for common workflows: sending messages, managing groups, and setting up webhooks.
+  </Card>
+</CardGroup>

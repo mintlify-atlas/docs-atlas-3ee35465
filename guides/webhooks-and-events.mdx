@@ -1,0 +1,75 @@
+---
+title: "Webhooks and Events"
+description: "Configure Evolution API webhooks to receive real-time WhatsApp events in your n8n workflows."
+---
+
+Webhooks let the Evolution API server push event notifications to an external URL the moment something happens on your WhatsApp instance — an incoming message, a status update, a connection change, and more.
+
+## Setting up a webhook
+
+<Steps>
+  <Step title="Select the Webhook resource">
+    In the Evolution API node, set **Resource** to `Events` and **Operation** to `Set Webhook`.
+  </Step>
+  <Step title="Enter the webhook URL">
+    Provide a publicly reachable URL in `webhookUrl`. This is the endpoint Evolution API will POST events to.
+  </Step>
+  <Step title="Enable the webhook">
+    Set `enabled` to `true`. To temporarily disable delivery without deleting the config, set it to `false`.
+  </Step>
+  <Step title="Select events">
+    Add one or more event names to the `events` array. Leave the array empty to receive all events.
+
+    ```json
+    {
+      "webhook": {
+        "enabled": true,
+        "url": "https://your-n8n-instance.com/webhook/evolution",
+        "webhookByEvents": false,
+        "webhookBase64": false,
+        "events": [
+          "MESSAGES_UPSERT",
+          "CONNECTION_UPDATE",
+          "SEND_MESSAGE"
+        ]
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+## Webhook payload shape
+
+Each POST to your URL includes a JSON body like:
+
+```json
+{
+  "event": "MESSAGES_UPSERT",
+  "instance": "my-instance",
+  "data": {
+    "key": { "remoteJid": "5511999999999@s.whatsapp.net", "id": "ABCDEF123" },
+    "message": { "conversation": "Hello!" },
+    "messageTimestamp": 1710000000
+  },
+  "server_url": "https://your-evolution-server.com",
+  "apikey": "your-api-key"
+}
+```
+
+Use the **n8n Webhook** trigger node upstream to receive these payloads and route them into your automation.
+
+## Per-event routing with byEvents
+
+<Tip>
+  Enable `webhookByEvents` to have Evolution API append the event name to the webhook URL as a path segment (e.g., `.../webhook/evolution/MESSAGES_UPSERT`). This lets you set up separate n8n Webhook triggers for different event types without needing a router node.
+</Tip>
+
+## Local development
+
+<Warning>
+  Evolution API must be able to reach your webhook URL over the internet. For local n8n instances, use a tunneling tool such as [ngrok](https://ngrok.com) or [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) to expose your local port.
+</Warning>
+
+## Finding your current webhook config
+
+Use the **Find Webhook** operation (`resourceForWebhook: findWebhook`) to retrieve the currently configured webhook for an instance without making any changes.

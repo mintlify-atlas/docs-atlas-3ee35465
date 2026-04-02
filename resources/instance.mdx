@@ -1,0 +1,367 @@
+---
+title: "Instance"
+description: "Create, connect, and manage WhatsApp instances through Evolution API. Each instance represents one WhatsApp account."
+---
+
+Instances are WhatsApp connections managed by Evolution API. Each instance represents one WhatsApp account. You must create and connect an instance before you can send or receive any messages.
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Create Instance | `instance-basic` | Creates a new WhatsApp instance |
+| Connect Instance | `instance-connect` | Generates a QR code or base64 string for pairing |
+| Fetch Instances | `fetch-instances` | Lists all created instances |
+| Set Behavior | `instance-settings` | Configures instance behavior (calls, groups, presence) |
+| Set Presence | `set-presence` | Sets the instance as available or unavailable |
+| Set/Fetch Proxy | `set-proxy` | Configures or retrieves proxy settings for the instance |
+| Restart Instance | `restart-instance` | Restarts the WhatsApp socket |
+| Disconnect Instance | `logout-instance` | Disconnects WhatsApp from the instance |
+| Delete Instance | `delete-instance` | Permanently deletes the instance |
+
+---
+
+## Create Instance
+
+Creates a new WhatsApp instance with the `WHATSAPP-BAILEYS` integration.
+
+**Endpoint:** `POST /instance/create`
+
+### Required parameters
+
+<ParamField path="instanceName" type="string" required>
+  Unique name for the instance. Used to identify it in all subsequent operations.
+</ParamField>
+
+### Optional parameters
+
+<ParamField path="token" type="string">
+  Custom API key (token) to assign to this instance. Treated as a password field.
+</ParamField>
+
+<ParamField path="number" type="string">
+  WhatsApp phone number to pre-associate with the instance. Used to receive a pairing code instead of scanning a QR code.
+</ParamField>
+
+### Options (collection)
+
+The `options_Create_instance` collection lets you configure instance behavior, proxy, webhook, RabbitMQ, and Chatwoot at creation time.
+
+<AccordionGroup>
+  <Accordion title="Instance behavior settings (instanceSettings)">
+    <ParamField path="rejectCall" type="boolean" default="false">
+      Automatically reject incoming voice and video calls.
+    </ParamField>
+    <ParamField path="msgCall" type="string">
+      Message sent to a caller after their call is rejected.
+    </ParamField>
+    <ParamField path="groupsIgnore" type="boolean" default="false">
+      Ignore all messages received from WhatsApp groups.
+    </ParamField>
+    <ParamField path="alwaysOnline" type="boolean" default="false">
+      Keep the instance presence set to Online at all times.
+    </ParamField>
+    <ParamField path="readMessages" type="boolean" default="false">
+      Automatically mark incoming messages as read.
+    </ParamField>
+    <ParamField path="readStatus" type="boolean" default="false">
+      Allow the API to view the status updates of contacts.
+    </ParamField>
+    <ParamField path="syncFullHistory" type="boolean" default="false">
+      Synchronize the full message history when the instance connects.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Proxy settings (proxy)">
+    <ParamField path="proxyHost" type="string">
+      Hostname or IP address of the proxy server.
+    </ParamField>
+    <ParamField path="proxyPort" type="string" default="1234">
+      Port of the proxy server.
+    </ParamField>
+    <ParamField path="proxyProtocol" type="string" default="http">
+      Protocol of the proxy. Options: `http`, `https`.
+    </ParamField>
+    <ParamField path="proxyUsername" type="string">
+      Username for proxy authentication.
+    </ParamField>
+    <ParamField path="proxyPassword" type="string">
+      Password for proxy authentication. Treated as a password field.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Webhook settings (webhook)">
+    <ParamField path="webhookUrl" type="string">
+      URL that will receive webhook event payloads.
+    </ParamField>
+    <ParamField path="webhookByEvents" type="boolean" default="false">
+      Append the event name to the webhook URL, creating a unique route per event type.
+    </ParamField>
+    <ParamField path="webhookBase64" type="boolean" default="false">
+      Send media attachments encoded as base64 in webhook payloads.
+    </ParamField>
+    <ParamField path="webhookEvents" type="array">
+      List of events to deliver to the webhook. Available events include `MESSAGES_UPSERT`, `CONNECTION_UPDATE`, `QRCODE_UPDATED`, `SEND_MESSAGE`, and others.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="RabbitMQ settings (rabbitmq)">
+    <ParamField path="rabbitmqEnabled" type="boolean" default="false">
+      Enable or disable RabbitMQ event publishing for this instance.
+    </ParamField>
+    <ParamField path="rabbitmqEvents" type="array">
+      List of events to publish to RabbitMQ. Supports the same event names as webhook events.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Chatwoot settings (chatwoot)">
+    <ParamField path="chatwootAccountId" type="string">
+      Chatwoot account ID to link this instance to.
+    </ParamField>
+    <ParamField path="chatwootToken" type="string">
+      Chatwoot admin token for authentication.
+    </ParamField>
+    <ParamField path="chatwootUrl" type="string">
+      Base URL of your Chatwoot installation.
+    </ParamField>
+    <ParamField path="chatwootSignMsg" type="boolean" default="false">
+      Append the agent signature to outgoing messages.
+    </ParamField>
+    <ParamField path="chatwootReopenConversation" type="boolean" default="false">
+      Reopen a resolved conversation when a new message arrives.
+    </ParamField>
+    <ParamField path="chatwootConversationPending" type="boolean" default="false">
+      Start new conversations in the pending state.
+    </ParamField>
+    <ParamField path="chatwootImportContacts" type="boolean" default="false">
+      Import WhatsApp contacts into Chatwoot.
+    </ParamField>
+    <ParamField path="chatwootNameInbox" type="string">
+      Name of the Chatwoot inbox to use.
+    </ParamField>
+    <ParamField path="chatwootMergeBrazilContacts" type="boolean" default="false">
+      Merge Brazilian contacts that appear with and without the 9th digit.
+    </ParamField>
+    <ParamField path="chatwootImportMessages" type="boolean" default="false">
+      Import recent message history into Chatwoot.
+    </ParamField>
+    <ParamField path="chatwootDaysLimitImportMessages" type="number" default="0">
+      Number of days of message history to import into Chatwoot.
+    </ParamField>
+    <ParamField path="chatwootOrganization" type="string">
+      Name used for the QR code contact in Chatwoot.
+    </ParamField>
+    <ParamField path="chatwootLogo" type="string">
+      URL of the logo image for the Chatwoot contact.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "instanceName": "my-instance",
+  "integration": "WHATSAPP-BAILEYS",
+  "token": "my-custom-api-key",
+  "rejectCall": true,
+  "msgCall": "We do not accept calls.",
+  "alwaysOnline": true,
+  "webhook": {
+    "url": "https://example.com/webhook",
+    "byEvents": false,
+    "base64": false,
+    "events": ["MESSAGES_UPSERT", "CONNECTION_UPDATE"]
+  }
+}
+```
+
+---
+
+## Connect Instance
+
+Generates a QR code or base64-encoded pairing token to connect the WhatsApp account to the instance.
+
+**Endpoint:** `GET /instance/connect/{instanceName}`
+
+<ParamField path="instanceName" type="string" required>
+  Name of the instance to connect.
+</ParamField>
+
+<Note>
+  Scan the returned QR code with the WhatsApp mobile app under **Linked Devices** to complete the connection. The QR code expires after a short time — regenerate it by running this operation again.
+</Note>
+
+---
+
+## Fetch Instances
+
+Lists all instances on the server, or returns details for a single instance by name.
+
+**Endpoint:** `GET /instance/fetchInstances` or `GET /instance/fetchInstances?instanceName={name}`
+
+<ParamField path="instanceName" type="string">
+  Optional. Filter the results to a single instance by name. Leave empty to return all instances.
+</ParamField>
+
+---
+
+## Set Behavior
+
+Configures runtime behavior settings for an existing instance.
+
+**Endpoint:** `POST /settings/set/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to configure.
+    </ParamField>
+    <ParamField path="rejectCall" type="boolean" default="false">
+      Automatically reject incoming calls.
+    </ParamField>
+    <ParamField path="msgCall" type="string" default="We do not accept calls.">
+      Message sent after a call is rejected.
+    </ParamField>
+    <ParamField path="groupsIgnore" type="boolean" default="false">
+      Ignore messages from WhatsApp groups.
+    </ParamField>
+    <ParamField path="alwaysOnline" type="boolean" default="false">
+      Keep the instance always set to Online.
+    </ParamField>
+    <ParamField path="readMessages" type="boolean" default="false">
+      Automatically mark messages as read.
+    </ParamField>
+    <ParamField path="syncFullHistory" type="boolean" default="false">
+      Synchronize full message history.
+    </ParamField>
+    <ParamField path="readStatus" type="boolean" default="false">
+      View contact status updates.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Set Presence
+
+Sets the online or offline presence for the instance.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="presence" type="string" required default="available">
+      Presence status. Options: `available`, `unavailable`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Set/Fetch Proxy
+
+Configures or retrieves the proxy settings for an instance.
+
+**Endpoints:** `POST /proxy/set/{instanceName}` (set) · `GET /proxy/find/{instanceName}` (find)
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="resourceForProxy" type="string" required default="setProxy">
+      Action to perform. Options: `setProxy` (configure proxy), `findProxy` (retrieve current proxy settings).
+    </ParamField>
+    <ParamField path="enabled" type="boolean" default="true">
+      Enable or disable the proxy. Only shown when `resourceForProxy` is `setProxy`.
+    </ParamField>
+    <ParamField path="proxyProtocol" type="string" default="http">
+      Proxy protocol. Sent as `protocol` in the request body. Options: `http`, `https`.
+    </ParamField>
+    <ParamField path="proxyHost" type="string">
+      Proxy hostname or IP address. Sent as `host` in the request body.
+    </ParamField>
+    <ParamField path="proxyPort" type="string" default="1234">
+      Proxy port number. Sent as `port` in the request body.
+    </ParamField>
+    <ParamField path="proxyUsername" type="string">
+      Proxy authentication username. Sent as `username` in the request body.
+    </ParamField>
+    <ParamField path="proxyPassword" type="string">
+      Proxy authentication password. Sent as `password` in the request body.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Restart Instance
+
+Restarts the WhatsApp socket for the instance without deleting it. Use this to recover from a stuck or unresponsive connection.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to restart.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Disconnect Instance
+
+Disconnects the WhatsApp account from the instance (logout). The instance itself remains on the server and can be reconnected.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to disconnect.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Disconnecting logs out the WhatsApp account. You will need to scan a new QR code or use a pairing code to reconnect.
+</Warning>
+
+---
+
+## Delete Instance
+
+Permanently removes an instance from the server.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to delete.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Deleting an instance is irreversible. All configuration and message history for that instance will be lost.
+</Warning>
+
+---
+
+## Workflow example
+
+The typical setup flow for a new WhatsApp connection:
+
+<Steps>
+  <Step title="Create the instance">
+    Use **Create Instance** with a unique `instanceName`. Optionally configure webhook events, proxy, or Chatwoot at this step.
+  </Step>
+  <Step title="Connect and scan the QR code">
+    Use **Connect Instance** with the same `instanceName`. The node returns a QR code — scan it with WhatsApp on your phone under **Settings > Linked Devices**.
+  </Step>
+  <Step title="Confirm the connection">
+    Use **Fetch Instances** to verify the instance status is `open` (connected).
+  </Step>
+  <Step title="Send messages">
+    Your instance is ready. Use any operation from the **Messages** resource to start sending.
+  </Step>
+</Steps>

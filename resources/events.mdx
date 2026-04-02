@@ -1,0 +1,168 @@
+---
+title: "Events"
+description: "Configure real-time event notifications using Webhooks or RabbitMQ"
+---
+
+Push WhatsApp instance activity to an external system in real time. Two transports are supported: **Webhook** (HTTP POST) and **RabbitMQ** (AMQP message broker). Both transports subscribe to the same set of event types.
+
+<Tip>
+  Use **Webhook** when your consumer is an HTTP service — an n8n workflow, a REST API, or a serverless function. Use **RabbitMQ** when you need reliable delivery with acknowledgment, want to fan out events to multiple consumers, or are processing high volumes and need backpressure control. RabbitMQ decouples your consumer from the Evolution API server so a slow consumer won't affect instance performance.
+</Tip>
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Webhook | `webhook` | Configure an HTTP endpoint to receive event payloads |
+| RabbitMQ | `rabbitmq` | Configure a RabbitMQ queue to consume event messages |
+
+---
+
+## Webhook
+
+Configure an HTTP webhook endpoint for a WhatsApp instance. The `resourceForWebhook` field selects the sub-operation.
+
+| Sub-operation | Value | Endpoint |
+|---|---|---|
+| Set webhook | `setWebhook` | `POST /webhook/set/{instanceName}` |
+| Find webhook | `findWebhook` | `GET /webhook/find/{instanceName}` |
+
+### Parameters
+
+<AccordionGroup>
+  <Accordion title="Set webhook" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to configure.
+    </ParamField>
+
+    <ParamField path="enabled" type="boolean" default="true">
+      Enable or disable the webhook. Set to `false` to pause delivery without removing the configuration.
+    </ParamField>
+
+    <ParamField path="webhookUrl" type="string">
+      The HTTP or HTTPS URL that will receive event payloads as POST requests.
+    </ParamField>
+
+    <ParamField path="webhookByEvents" type="boolean" default="false">
+      When `true`, the event name is appended to `webhookUrl` so each event type is delivered to its own sub-path — for example, `https://your-server.com/webhook/MESSAGES_UPSERT`. When `false`, all events go to the same URL.
+    </ParamField>
+
+    <ParamField path="webhookBase64" type="boolean" default="false">
+      When `true`, media data (images, audio, documents) in the payload is encoded as Base64 instead of a download URL.
+    </ParamField>
+
+    <ParamField path="webhookEvents" type="string[]">
+      List of event types to subscribe to. Leave empty to receive no events. See [event types](#event-types) for the full list.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find webhook">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to query.
+    </ParamField>
+
+    Returns the current webhook configuration for the instance. No additional parameters are required.
+  </Accordion>
+</AccordionGroup>
+
+### Example request body (set)
+
+```json
+{
+  "webhook": {
+    "enabled": true,
+    "url": "https://your-server.com/webhook",
+    "webhookByEvents": false,
+    "webhookBase64": false,
+    "events": [
+      "MESSAGES_UPSERT",
+      "CONNECTION_UPDATE",
+      "QRCODE_UPDATED"
+    ]
+  }
+}
+```
+
+---
+
+## RabbitMQ
+
+Publish event payloads to a RabbitMQ exchange for a WhatsApp instance. The `resourceForRabbitMQ` field selects the sub-operation.
+
+| Sub-operation | Value | Endpoint |
+|---|---|---|
+| Set RabbitMQ | `setRabbitMQ` | `POST /rabbitmq/set/{instanceName}` |
+| Find RabbitMQ | `findRabbitMQ` | `GET /rabbitmq/find/{instanceName}` |
+
+### Parameters
+
+<AccordionGroup>
+  <Accordion title="Set RabbitMQ" defaultOpen>
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to configure.
+    </ParamField>
+
+    <ParamField path="enabled" type="boolean" default="true">
+      Enable or disable RabbitMQ publishing for this instance.
+    </ParamField>
+
+    <ParamField path="rabbitMQEvents" type="string[]">
+      List of event types to publish. Leave empty to publish no events. See [event types](#event-types) for the full list.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Find RabbitMQ">
+    <ParamField path="instanceName" type="string" required>
+      Name of the WhatsApp instance to query.
+    </ParamField>
+
+    Returns the current RabbitMQ configuration for the instance. No additional parameters are required.
+  </Accordion>
+</AccordionGroup>
+
+### Example request body (set)
+
+```json
+{
+  "rabbitmq": {
+    "enabled": true,
+    "events": [
+      "MESSAGES_UPSERT",
+      "MESSAGES_UPDATE",
+      "CONNECTION_UPDATE"
+    ]
+  }
+}
+```
+
+---
+
+## Event types
+
+The same event types are available for both Webhook and RabbitMQ. Subscribe only to the events your integration needs.
+
+| Event | Description |
+|-------|-------------|
+| `CALL` | An incoming or outgoing call event |
+| `CHATS_DELETE` | A chat was deleted |
+| `CHATS_SET` | Initial chat list sync |
+| `CHATS_UPDATE` | A chat was updated |
+| `CHATS_UPSERT` | A new chat was created or updated |
+| `CONNECTION_UPDATE` | Instance connection state changed (connected, disconnected, etc.) |
+| `CONTACTS_SET` | Initial contact list sync |
+| `CONTACTS_UPDATE` | Contact details changed |
+| `CONTACTS_UPSERT` | A new contact was added or updated |
+| `GROUP_PARTICIPANTS_UPDATE` | Group membership changed (join, leave, promote, demote) |
+| `GROUP_UPDATE` | Group metadata changed (name, description, etc.) |
+| `GROUPS_UPSERT` | A new group was created or joined |
+| `LABELS_ASSOCIATION` | A label was associated with a chat |
+| `LABELS_EDIT` | A label was created, renamed, or deleted |
+| `MESSAGES_DELETE` | A message was deleted |
+| `MESSAGES_SET` | Initial message history sync |
+| `MESSAGES_UPDATE` | An existing message was updated (read receipt, reaction, etc.) |
+| `MESSAGES_UPSERT` | A new message was received or sent |
+| `PRESENCE_UPDATE` | A contact's presence status changed (online, typing, etc.) |
+| `QRCODE_UPDATED` | A new QR code is available for scanning |
+| `SEND_MESSAGE` | A message was sent from this instance |
+| `TYPEBOT_CHANGE_STATUS` | A Typebot session status changed |
+| `TYPEBOT_START` | A Typebot session was started |

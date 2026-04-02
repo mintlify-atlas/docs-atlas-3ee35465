@@ -1,97 +1,65 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "n8n-nodes-evolution-api"
+description: "The community n8n node package for full WhatsApp automation via Evolution API v2 — with multilingual support in English, Spanish, Portuguese, and more."
 ---
 
-## Setting up
+Connect your n8n workflows to Evolution API v2 and automate WhatsApp at scale. Send rich messages, manage groups, handle events, and integrate with AI chatbot platforms — all from within n8n.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Install the node, connect your credentials, and send your first WhatsApp message in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Authentication" icon="key" href="/authentication">
+    Configure your Evolution API server URL and API key to authenticate your node.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Resources" icon="cubes" href="/resources/instance">
+    Explore all available resources: instances, messages, chat, groups, profile, events, and integrations.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Guides" icon="book-open" href="/guides/sending-messages">
+    Step-by-step guides for common workflows like sending messages, managing groups, and setting up webhooks.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Instance Management" icon="server" href="/resources/instance">
+    Create, connect, configure, restart, and delete WhatsApp instances.
+  </Card>
+  <Card title="Messaging" icon="message" href="/resources/messages">
+    Send text, images, video, audio, documents, polls, buttons, lists, PIX, and reactions.
+  </Card>
+  <Card title="Group Management" icon="users" href="/resources/groups">
+    Create groups, manage participants, configure settings, and handle invite links.
+  </Card>
+  <Card title="Chat Operations" icon="comments" href="/resources/chat">
+    Read, delete, and edit messages; find contacts; retrieve media; manage archives.
+  </Card>
+  <Card title="Profile Control" icon="user-circle" href="/resources/profile">
+    Fetch and update profile name, status, picture, and privacy settings.
+  </Card>
+  <Card title="Events & Integrations" icon="plug" href="/resources/events">
+    Configure webhooks, RabbitMQ, Chatwoot, Typebot, Dify, Flowise, and Evolution Bot.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Requirements
 
-## Need inspiration?
+<Note>
+  This node requires **n8n v1.54.4 or later** and **Evolution API v2.2.0 or later**.
+</Note>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install the community node">
+    In n8n, go to **Settings → Community Nodes** and search for `n8n-nodes-evolution-api`.
+  </Step>
+  <Step title="Configure credentials">
+    Add an **Evolution API** credential with your server URL and API key.
+  </Step>
+  <Step title="Add the node to your workflow">
+    Search for **Evolution API** in the node picker and drag it into your workflow.
+  </Step>
+  <Step title="Select a resource and operation">
+    Choose the resource (e.g., Message) and operation (e.g., Send Text), fill in the required fields, and execute.
+  </Step>
+</Steps>

@@ -1,0 +1,350 @@
+---
+title: "Chat"
+description: "Manage conversations and messages directly in WhatsApp through the Evolution API."
+---
+
+Manage conversations and messages directly in WhatsApp through the Evolution API. All chat operations require a connected instance.
+
+<Note>
+  Phone numbers must include the country code with no special characters (e.g., `5511999999999`). You can also pass a full WhatsApp JID such as `5511999999999@s.whatsapp.net` — the node will use it as-is when the `@` character is detected.
+</Note>
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Check Number | `check-number` | Verify if a phone number is registered on WhatsApp |
+| Read Messages | `read-messages` | Mark messages as read |
+| Manage Archive | `manage-archive` | Archive or unarchive a chat |
+| Mark Chat Unread | `mark-unread` | Mark a chat as unread |
+| Delete Message | `delete-message` | Delete a message for everyone |
+| Fetch Profile Picture | `fetch-profile-picture` | Get a contact's profile photo URL |
+| Get Media Base64 | `get-media-base64` | Retrieve a media file as a base64 string |
+| Edit Message | `update-message` | Edit a previously sent text message |
+| Send Presence | `send-presence` | Send a typing or recording presence indicator |
+| Block Contact | `block-contact` | Block or unblock a contact |
+| Find Contacts | `find-contacts` | Search contacts in the instance |
+| Find Messages | `find-messages` | Search message history for a contact |
+| Find Status Messages | `find-status-messages` | Find WhatsApp status updates for a contact |
+| Find Chats | `find-chats` | List all chats |
+
+---
+
+## Check Number
+
+Verifies whether one or more phone numbers are registered on WhatsApp.
+
+**Endpoint:** `POST /chat/whatsappNumbers/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to use for the check.
+    </ParamField>
+    <ParamField path="numbers" type="string" required>
+      Comma-separated list of phone numbers to verify (e.g., `5511999999999,5511888888888`). Numbers are split and trimmed automatically.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Read Messages
+
+Marks a specific message as read in a chat.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the message to mark as read.
+    </ParamField>
+    <ParamField path="fromMe" type="boolean" required default="false">
+      Set to `true` if the message was sent by the instance, `false` if it was received.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Manage Archive
+
+Archives or unarchives a chat conversation.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="chat" type="string" required>
+      Phone number or WhatsApp JID of the contact whose chat will be archived or unarchived.
+    </ParamField>
+    <ParamField path="archive" type="boolean" required default="true">
+      Set to `true` to archive the chat, `false` to unarchive it.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the last message in the chat.
+    </ParamField>
+    <ParamField path="fromMe" type="boolean" required default="false">
+      Set to `true` if the last message was sent by the instance.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Mark Chat Unread
+
+Marks a chat as unread.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="chat" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the last message in the chat.
+    </ParamField>
+    <ParamField path="fromMe" type="boolean" required default="false">
+      Set to `true` if the last message was sent by the instance.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Delete Message
+
+Deletes a message for all participants in the conversation.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the message to delete.
+    </ParamField>
+    <ParamField path="fromMe" type="boolean" required default="false">
+      Set to `true` if the message was sent by the instance. When `false`, the `participant` field is also required.
+    </ParamField>
+    <ParamField path="participant" type="string">
+      Phone number of the participant who sent the message. Required when `fromMe` is `false`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Fetch Profile Picture
+
+Returns the profile photo URL for a given contact.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="number" type="string" required>
+      Phone number of the contact with country code (e.g., `5511999999999`).
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Get Media Base64
+
+Retrieves the content of a media message as a base64-encoded string.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the message that contains the media.
+    </ParamField>
+    <ParamField path="convertToMp4" type="boolean" required default="false">
+      Set to `true` to convert the media to MP4 format before encoding.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Edit Message
+
+Edits the text content of a previously sent message.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the message to edit.
+    </ParamField>
+    <ParamField path="text" type="string" required>
+      New text content to replace the original message.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Only text messages sent by the instance can be edited. Media messages and received messages cannot be edited.
+</Note>
+
+---
+
+## Send Presence
+
+Sends a typing or recording presence indicator to a contact for a specified duration.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact who will see the presence indicator.
+    </ParamField>
+    <ParamField path="presence" type="string" required default="composing">
+      Type of presence to send. Options: `composing` (typing…), `recording` (recording…).
+    </ParamField>
+    <ParamField path="delay" type="number" required default="1200">
+      Duration in milliseconds for which the presence indicator remains active.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Block Contact
+
+Blocks or unblocks a contact.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact to block or unblock.
+    </ParamField>
+    <ParamField path="status" type="string" required default="block">
+      Action to perform. Options: `block`, `unblock`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Find Contacts
+
+Searches contacts stored in the instance. You can list all contacts or filter by a specific contact.
+
+**Endpoint:** `POST /chat/findContacts/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="listAll" type="boolean" required default="true">
+      Set to `true` to return all contacts. Set to `false` to filter by a specific contact using `remoteJid`.
+    </ParamField>
+    <ParamField path="remoteJid" type="string">
+      Phone number or WhatsApp JID of a specific contact to find. Only used when `listAll` is `false`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Find Messages
+
+Searches the message history for a specific contact with pagination support.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="page" type="number" default="1">
+      Page number for paginated results.
+    </ParamField>
+    <ParamField path="offset" type="number" default="10">
+      Number of messages to return per page.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Find Status Messages
+
+Retrieves WhatsApp status updates (stories) for a specific contact, with pagination support.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the status message to look up.
+    </ParamField>
+    <ParamField path="page" type="number" default="1">
+      Page number for paginated results.
+    </ParamField>
+    <ParamField path="offset" type="number" default="10">
+      Number of status messages to return per page.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Find Chats
+
+Lists all chats for the instance, optionally filtered by a specific contact, with pagination support.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number or WhatsApp JID of the contact to filter chats by.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of a message to use as a reference point.
+    </ParamField>
+    <ParamField path="page" type="number" default="1">
+      Page number for paginated results.
+    </ParamField>
+    <ParamField path="offset" type="number" default="10">
+      Number of chats to return per page.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>

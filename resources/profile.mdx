@@ -1,0 +1,196 @@
+---
+title: "Profile"
+description: "Fetch and update the WhatsApp profile for your connected instances."
+---
+
+Fetch and update the WhatsApp profile for your connected instances. Profile operations let you read account information and control what others can see.
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Fetch Profile | `fetch-profile` | Get profile information for a number |
+| Fetch Business Profile | `fetch-business-profile` | Get business account details for a number |
+| Update Profile Name | `update-profile-name` | Change the display name of the instance's profile |
+| Update Profile Status | `update-profile-status` | Change the status/bio text |
+| Update Profile Picture | `update-profile-picture` | Change the profile photo |
+| Remove Profile Picture | `remove-profile-picture` | Remove the current profile photo |
+| Fetch Privacy Settings | `fetch-privacy-settings` | Get the current privacy configuration |
+| Update Privacy Settings | `update-privacy-settings` | Configure who can see last seen, profile picture, status, and more |
+
+---
+
+## Fetch Profile
+
+Returns profile information for a given phone number, including name, profile picture, and status.
+
+**Endpoint:** `POST /chat/fetchProfile/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance to use for the request.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number of the contact to look up (e.g., `5511999999999`). A full WhatsApp JID is also accepted.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Fetch Business Profile
+
+Returns business account details for a given phone number, such as business name, category, and description.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Phone number of the business contact to look up.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Profile Name
+
+Changes the display name of the instance's WhatsApp profile.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="name" type="string" required>
+      New display name to set for the profile.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Profile Status
+
+Changes the status (bio) text of the instance's WhatsApp profile.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="status" type="string" required>
+      New status text. Maximum 139 characters.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Profile Picture
+
+Sets a new profile photo for the instance's WhatsApp account.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="picture" type="string" required>
+      URL of the image to use as the new profile photo.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Remove Profile Picture
+
+Removes the current profile photo from the instance's WhatsApp account.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Fetch Privacy Settings
+
+Returns the current privacy settings for the instance.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Update Privacy Settings
+
+Configures the privacy settings for the instance's WhatsApp account.
+
+**Endpoint:** `POST /chat/updatePrivacySettings/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance.
+    </ParamField>
+    <ParamField path="readreceipts" type="string" required default="all">
+      Who can see read receipts (blue ticks). Options: `all`, `none`.
+    </ParamField>
+    <ParamField path="profile" type="string" required default="all">
+      Who can see the profile picture. Options: `all`, `contacts`, `contact_blacklist`, `none`.
+    </ParamField>
+    <ParamField path="status" type="string" required default="contacts">
+      Who can see status updates. Options: `all`, `contacts`, `contact_blacklist`, `none`.
+    </ParamField>
+    <ParamField path="online" type="string" required default="all">
+      Who can see when the account is online. Options: `all`, `match_last_seen`.
+    </ParamField>
+    <ParamField path="last" type="string" required default="contacts">
+      Who can see the last seen timestamp. Options: `all`, `contacts`, `contact_blacklist`, `none`.
+    </ParamField>
+    <ParamField path="groupadd" type="string" required default="all">
+      Who can add the account to groups. Options: `all`, `contacts`, `contact_blacklist`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Visibility options
+
+The following values are used across multiple privacy fields:
+
+| Value | Description |
+|-------|-------------|
+| `all` | Visible to everyone |
+| `contacts` | Visible only to saved contacts |
+| `contact_blacklist` | Visible to everyone except specific contacts |
+| `none` | Not visible to anyone |
+
+<Info>
+  The `contact_blacklist` option requires configuring a blocked contacts list within WhatsApp itself. The API setting alone does not define which contacts are excluded.
+</Info>
+
+### Example request body
+
+```json
+{
+  "readreceipts": "all",
+  "profile": "contacts",
+  "status": "contacts",
+  "online": "all",
+  "last": "contacts",
+  "groupadd": "contacts"
+}
+```

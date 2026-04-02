@@ -1,0 +1,586 @@
+---
+title: "Messages"
+description: "Send rich WhatsApp messages through your Evolution API instances — text, media, interactive lists, buttons, PIX payments, and more."
+---
+
+Send rich WhatsApp messages through your Evolution API instances. All message operations require a connected instance and a valid recipient identifier.
+
+<Note>
+  The `remoteJid` field accepts a phone number with country code (e.g., `5511999999999`) or a full WhatsApp JID (e.g., `5511999999999@s.whatsapp.net`). For groups, use the group JID in the format `123456789-123456789@g.us`.
+</Note>
+
+## Operations
+
+| Operation | Value | Description |
+|-----------|-------|-------------|
+| Send Text | `send-text` | Plain text message with optional formatting options |
+| Send Image | `send-image` | Image from URL or base64 with optional caption |
+| Send Video | `send-video` | Video from URL or base64 with optional caption |
+| Send Audio | `send-audio` | Audio file from URL or base64 |
+| Send Document | `send-document` | File from URL or base64 with a custom filename |
+| Send Poll | `send-poll` | Poll with a question and 2–12 unique options |
+| Send Contact | `send-contact` | One or more vCard contact cards |
+| Send List | `send-list` | Interactive list message with sections and selectable rows |
+| Send Buttons | `send-buttons` | Interactive message with up to 3 action buttons |
+| Send Stories | `send-stories` | WhatsApp status/story update (text, image, video, or audio) |
+| Send PIX | `send-pix` | Brazilian PIX payment QR code button |
+| Send Reaction | `send-reaction` | React to an existing message with an emoji |
+
+---
+
+## Send Text
+
+Sends a plain text message. Supports link previews, quoted replies, and group mentions.
+
+**Endpoint:** `POST /message/sendText/{instanceName}`
+
+### Parameters
+
+<ParamField path="instanceName" type="string">
+  Name of the instance that will send the message.
+</ParamField>
+
+<ParamField path="remoteJid" type="string" required>
+  Recipient phone number or WhatsApp JID. See the note above for accepted formats.
+</ParamField>
+
+<ParamField path="messageText" type="string" required>
+  The text content of the message. Supports WhatsApp markdown formatting (bold with `*`, italic with `_`, strikethrough with `~`).
+</ParamField>
+
+### Options
+
+<AccordionGroup>
+  <Accordion title="Send Text options">
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before the message is sent. Simulates typing time.
+    </ParamField>
+    <ParamField path="linkPreview" type="boolean" default="true">
+      Show a rich link preview for URLs in the message.
+    </ParamField>
+    <ParamField path="quoted.messageQuoted.messageId" type="string">
+      ID of the message to reply to. When set, the sent message appears as a reply.
+    </ParamField>
+    <ParamField path="mentions.mentionsSettings.mentionsEveryOne" type="boolean" default="false">
+      Mention all participants in the group. Only works in group chats.
+    </ParamField>
+    <ParamField path="mentions.mentionsSettings.mentioned" type="string">
+      Comma-separated list of phone numbers to mention (e.g., `5511999999999,5511888888888`). Only used when `mentionsEveryOne` is `false`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "number": "5511999999999",
+  "text": "Hello! This is a message from n8n.",
+  "delay": 1200,
+  "linkPreview": true
+}
+```
+
+### Reply to a message
+
+```json
+{
+  "number": "5511999999999",
+  "text": "Got it!",
+  "quoted": {
+    "key": {
+      "id": "3EB0A1B2C3D4E5F6"
+    }
+  }
+}
+```
+
+---
+
+## Send Image
+
+Sends an image message with an optional caption.
+
+**Endpoint:** `POST /message/sendMedia/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the image.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="media" type="string" required>
+      URL or base64-encoded string of the image. Accepted MIME types: `image/jpeg`, `image/png`, `image/gif`, `image/webp`.
+    </ParamField>
+    <ParamField path="caption" type="string">
+      Optional caption displayed below the image.
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+    <ParamField path="quoted.messageQuoted.messageId" type="string">
+      ID of the message to reply to.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "number": "5511999999999",
+  "mediatype": "image",
+  "media": "https://example.com/photo.jpg",
+  "mimetype": "image/jpeg",
+  "caption": "Check this out!",
+  "fileName": "photo.jpg"
+}
+```
+
+---
+
+## Send Video
+
+Sends a video message with an optional caption.
+
+**Endpoint:** `POST /message/sendMedia/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the video.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="media" type="string" required>
+      URL or base64-encoded string of the video.
+    </ParamField>
+    <ParamField path="caption" type="string">
+      Optional caption displayed below the video.
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+    <ParamField path="quoted.messageQuoted.messageId" type="string">
+      ID of the message to reply to.
+    </ParamField>
+    <ParamField path="mentions.mentionsSettings.mentionsEveryOne" type="boolean" default="false">
+      Mention all participants in the group.
+    </ParamField>
+    <ParamField path="mentions.mentionsSettings.mentioned" type="string">
+      Comma-separated phone numbers to mention.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send Audio
+
+Sends an audio message (voice note).
+
+**Endpoint:** `POST /message/sendMedia/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the audio.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="media" type="string" required>
+      URL or base64-encoded string of the audio file.
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send Document
+
+Sends a document or file with an optional message and custom filename.
+
+**Endpoint:** `POST /message/sendMedia/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the document.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="media" type="string" required>
+      URL or base64-encoded string of the document.
+    </ParamField>
+    <ParamField path="caption" type="string">
+      Optional message to accompany the document.
+    </ParamField>
+    <ParamField path="fileName" type="string" default="document.pdf">
+      Filename shown to the recipient (e.g., `report.pdf`).
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+    <ParamField path="quoted.messageQuoted.messageId" type="string">
+      ID of the message to reply to.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send Poll
+
+Sends an interactive poll with 2 to 12 unique options.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the poll.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="caption" type="string" required>
+      The poll question or title.
+    </ParamField>
+    <ParamField path="options_display.metadataValues[].optionValue" type="string" required>
+      A poll option. Add between 2 and 12 unique options.
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send Contact
+
+Sends one or more vCard contact cards.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the contact.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="contacts[].fullName" type="string" required>
+      Full name of the contact.
+    </ParamField>
+    <ParamField path="contacts[].wuid" type="string" required>
+      WhatsApp number of the contact, digits only (e.g., `559999999999`).
+    </ParamField>
+    <ParamField path="contacts[].phoneNumber" type="string" required>
+      Formatted phone number (e.g., `+55 99 9 9999-9999`).
+    </ParamField>
+    <ParamField path="contacts[].organization" type="string">
+      Organization or company name.
+    </ParamField>
+    <ParamField path="contacts[].email" type="string">
+      Email address of the contact.
+    </ParamField>
+    <ParamField path="contacts[].url" type="string">
+      Website or profile URL for the contact.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send List
+
+Sends an interactive list message with one or more sections, each containing selectable rows.
+
+**Endpoint:** `POST /message/sendList/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the list.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="title" type="string" required>
+      Main heading displayed at the top of the list message.
+    </ParamField>
+    <ParamField path="description" type="string" required>
+      Body text of the list message.
+    </ParamField>
+    <ParamField path="buttonText" type="string" required default="Ver Opções">
+      Label on the button that opens the list (e.g., `View Options`).
+    </ParamField>
+    <ParamField path="footerText" type="string" required>
+      Footer text shown at the bottom of the list message.
+    </ParamField>
+    <ParamField path="sections" type="array" required>
+      One or more sections. Each section contains a title and a list of rows.
+    </ParamField>
+    <ParamField path="sections[].title" type="string">
+      Section heading.
+    </ParamField>
+    <ParamField path="sections[].rows[].title" type="string" required>
+      Row label shown to the user.
+    </ParamField>
+    <ParamField path="sections[].rows[].description" type="string">
+      Optional description shown under the row title.
+    </ParamField>
+    <ParamField path="sections[].rows[].rowId" type="string">
+      Unique identifier for the row. Auto-generated if left empty.
+    </ParamField>
+    <ParamField path="delay" type="number" default="1200">
+      Delay in milliseconds before sending.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "number": "5511999999999",
+  "title": "Choose a plan",
+  "description": "Select the plan that best fits your needs.",
+  "buttonText": "View Plans",
+  "footerText": "Powered by n8n",
+  "sections": [
+    {
+      "title": "Monthly plans",
+      "rows": [
+        {
+          "title": "Starter",
+          "description": "Up to 1,000 messages/month",
+          "rowId": "plan_starter"
+        },
+        {
+          "title": "Pro",
+          "description": "Up to 10,000 messages/month",
+          "rowId": "plan_pro"
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## Send Buttons
+
+Sends an interactive message with up to 3 action buttons. Each button can trigger a reply, copy a code, open a URL, or initiate a phone call.
+
+**Endpoint:** `POST /message/sendButtons/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the buttons message.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="title" type="string" required>
+      Heading displayed at the top of the message.
+    </ParamField>
+    <ParamField path="description" type="string" required>
+      Body text of the message.
+    </ParamField>
+    <ParamField path="footer" type="string">
+      Optional footer text displayed below the buttons.
+    </ParamField>
+    <ParamField path="buttons" type="array" required>
+      Array of 1–3 button objects. Each button requires a `type` and `displayText`.
+    </ParamField>
+    <ParamField path="buttons[].type" type="string" required default="reply">
+      Button type. Options: `reply` (quick reply), `copy` (copy to clipboard), `url` (open link), `call` (dial a number).
+    </ParamField>
+    <ParamField path="buttons[].displayText" type="string" required>
+      Button label shown to the user.
+    </ParamField>
+    <ParamField path="buttons[].id" type="string">
+      Identifier sent back when the user taps a `reply` button.
+    </ParamField>
+    <ParamField path="buttons[].copyCode" type="string">
+      Text copied to the clipboard when the user taps a `copy` button.
+    </ParamField>
+    <ParamField path="buttons[].url" type="string">
+      URL opened when the user taps a `url` button.
+    </ParamField>
+    <ParamField path="buttons[].phoneNumber" type="string">
+      Phone number dialed when the user taps a `call` button.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+<CodeGroup>
+
+```json Quick reply buttons
+{
+  "number": "5511999999999",
+  "title": "Confirm your order",
+  "description": "Would you like to confirm order #1234?",
+  "footer": "Reply below",
+  "buttons": [
+    {
+      "type": "reply",
+      "displayText": "Yes, confirm",
+      "id": "confirm_yes"
+    },
+    {
+      "type": "reply",
+      "displayText": "No, cancel",
+      "id": "confirm_no"
+    }
+  ]
+}
+```
+
+```json Mixed button types
+{
+  "number": "5511999999999",
+  "title": "Need help?",
+  "description": "Choose an option below.",
+  "buttons": [
+    {
+      "type": "url",
+      "displayText": "Visit our website",
+      "url": "https://example.com"
+    },
+    {
+      "type": "call",
+      "displayText": "Call support",
+      "phoneNumber": "5511999999999"
+    },
+    {
+      "type": "copy",
+      "displayText": "Copy promo code",
+      "copyCode": "PROMO2024"
+    }
+  ]
+}
+```
+
+</CodeGroup>
+
+---
+
+## Send Stories
+
+Publishes a WhatsApp status update (story) visible to your contacts. Supports text, image, video, and audio formats.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will post the story.
+    </ParamField>
+    <ParamField path="type" type="string" required default="text">
+      Story type. Options: `text`, `image`, `video`, `audio`.
+    </ParamField>
+    <ParamField path="content" type="string" required>
+      Text content (for `text` stories) or URL/base64 data (for `image`, `video`, `audio` stories).
+    </ParamField>
+    <ParamField path="caption" type="string">
+      Caption text for image or video stories.
+    </ParamField>
+    <ParamField path="backgroundColor" type="string" default="#000000">
+      Background color for text stories (hex color code).
+    </ParamField>
+    <ParamField path="font" type="number" default="1">
+      Font style for text stories. Options: `1` (SERIF), `2` (NORICAN REGULAR), `3` (BRYNDAN WRITE), `4` (BEBASNEUE REGULAR), `5` (OSWALD HEAVY).
+    </ParamField>
+    <ParamField path="allContacts" type="boolean" default="false">
+      Send the story to all contacts. When `false`, specify recipients in `statusJidList`.
+    </ParamField>
+    <ParamField path="statusJidList" type="string">
+      Comma-separated list of JIDs that will see the story. Required when `allContacts` is `false`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Send PIX
+
+Sends a Brazilian PIX payment QR code as an interactive button message. Uses the `/message/sendButtons` endpoint internally.
+
+**Endpoint:** `POST /message/sendButtons/{instanceName}`
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the PIX button.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      Recipient phone number or WhatsApp JID.
+    </ParamField>
+    <ParamField path="name" type="string" required>
+      Full name of the PIX beneficiary.
+    </ParamField>
+    <ParamField path="keyType" type="string" required default="email">
+      Type of PIX key. Options: `phone`, `email`, `cpf`, `cnpj`, `random`.
+    </ParamField>
+    <ParamField path="key" type="string" required>
+      The PIX key value matching the selected `keyType`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+### Example request body
+
+```json
+{
+  "number": "5511999999999",
+  "buttons": [
+    {
+      "type": "pix",
+      "currency": "BRL",
+      "name": "John Doe",
+      "keyType": "email",
+      "key": "johndoe@example.com"
+    }
+  ]
+}
+```
+
+<Info>
+  PIX is a Brazilian instant payment system. The `keyType` must match the format of the `key` value: use `email` for an email address, `cpf` for an 11-digit CPF number, `cnpj` for a 14-digit CNPJ, `phone` for a phone number, or `random` for a UUID-style key.
+</Info>
+
+---
+
+## Send Reaction
+
+Adds an emoji reaction to an existing message.
+
+<AccordionGroup>
+  <Accordion title="Parameters">
+    <ParamField path="instanceName" type="string" required>
+      Name of the instance that will send the reaction.
+    </ParamField>
+    <ParamField path="remoteJid" type="string" required>
+      JID of the chat where the target message exists.
+    </ParamField>
+    <ParamField path="messageId" type="string" required>
+      ID of the message to react to.
+    </ParamField>
+    <ParamField path="fromMe" type="boolean" default="true">
+      Set to `true` if the message was sent by you, `false` if it was received.
+    </ParamField>
+    <ParamField path="reaction" type="string" required default="👍">
+      Emoji to use as the reaction. Must be a single emoji character.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>

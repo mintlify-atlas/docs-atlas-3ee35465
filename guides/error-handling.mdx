@@ -1,0 +1,77 @@
+---
+title: "Error Handling"
+description: "Understand how the Evolution API node surfaces errors and how to build resilient n8n workflows."
+---
+
+The Evolution API node uses a consistent error shape across all operations. When a request fails, the node either throws a `NodeOperationError` (halting the workflow) or — if **Continue On Fail** is enabled — returns a structured error object so downstream nodes can handle it gracefully.
+
+## Error response shape
+
+On failure, the node returns:
+
+```json
+{
+  "success": false,
+  "error": {
+    "message": "Short description of the error",
+    "details": "Longer explanation or raw error text",
+    "code": "UNKNOWN_ERROR",
+    "timestamp": "2024-03-10T12:00:00.000Z"
+  }
+}
+```
+
+This shape is consistent across `sendText`, `sendButtons`, `sendList`, `setWebhook`, `setTypebot`, and all other operations.
+
+## continueOnFail behavior
+
+Every operation checks `ef.continueOnFail()` before throwing. When **Continue On Fail** is enabled in n8n:
+
+- The node does **not** stop the workflow.
+- It passes the error object above as the output item.
+- Downstream nodes receive `success: false` and can branch on it using an **IF** or **Switch** node.
+
+When **Continue On Fail** is disabled (the default), the node throws a `NodeOperationError` and the workflow stops at that step.
+
+## Common errors
+
+<Steps>
+  <Step title="Invalid credentials">
+    **Symptom:** All requests fail immediately with a connection or authentication error.
+
+    **Cause:** The `server-url` or `apikey` stored in the Evolution API credential is wrong.
+
+    **Fix:** Open **Credentials** in n8n, edit the Evolution API credential, and verify the server URL (including protocol and port) and API key match your Evolution API server configuration.
+  </Step>
+  <Step title="Instance not connected">
+    **Symptom:** Message sends return a 4xx error indicating the instance is not ready.
+
+    **Cause:** The WhatsApp instance named in `instanceName` exists but is not yet connected (QR code not scanned, or session expired).
+
+    **Fix:** Use the **Instances** resource to check connection status, then reconnect or re-scan the QR code before retrying.
+  </Step>
+  <Step title="Invalid phone number (remoteJid)">
+    **Symptom:** Request is accepted by the server but the message is never delivered, or the API returns an invalid JID error.
+
+    **Cause:** `remoteJid` includes an `@s.whatsapp.net` suffix (which the node appends automatically), contains spaces or special characters, or uses an incorrect country code.
+
+    **Fix:** Pass only the numeric phone number with country code — e.g., `5511999999999`. For groups, use the full `@g.us` JID.
+  </Step>
+  <Step title="Missing required parameters">
+    **Symptom:** Error message reads `"Parâmetros inválidos ou ausentes"` (invalid or missing parameters).
+
+    **Cause:** One or more required fields (`instanceName`, `remoteJid`, `messageText`, etc.) were left empty or the node could not resolve an expression.
+
+    **Fix:** Ensure all required fields are filled. Check that any n8n expressions reference existing keys in the input data.
+  </Step>
+</Steps>
+
+## Building resilient workflows
+
+<Tip>
+  Enable **Continue On Fail** on the Evolution API node and add an **IF** node immediately after it. Check `{{ $json.success }}` — branch `true` for successful responses and `false` for errors. This lets you retry, log, or alert on failures without stopping the entire workflow.
+</Tip>
+
+<Warning>
+  Do not silently discard error items. Undelivered WhatsApp messages are not retried automatically by Evolution API. If `success` is `false`, your workflow is responsible for any retry or alerting logic.
+</Warning>
